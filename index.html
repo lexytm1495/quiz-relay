@@ -1,18 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tactical Quiz Relay (NIPR-Ready)</title>
-  <style>
-    :root {
-      --bg: #090d16;
-      --card: #131c2e;
-      --card-border: #1e293b;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
       --btn-a: #ef4444; /* Red */
       --btn-b: #2563eb; /* Blue */
       --btn-c: #eab308; /* Yellow / Amber */
@@ -139,40 +124,35 @@
       transition: width 0.2s linear;
     }
 
-    /* QR Code & Lobby Layout */
-    .lobby-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 16px 0;
-      gap: 12px;
-    }
-    .qr-card {
-      background: #ffffff;
-      padding: 16px;
-      border-radius: 16px;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-    }
-    #qr-container svg {
-      display: block;
-      width: 220px;
-      height: 220px;
-      shape-rendering: crispEdges;
-    }
-    .url-display-box {
+    /* Direct Link Banner */
+    .direct-link-card {
       background: #090d16;
-      border: 1px dashed #334155;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      color: var(--accent);
-      max-width: 90%;
-      word-break: break-all;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 24px;
+      margin: 20px 0;
       text-align: center;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.15);
+    }
+    .join-url-link {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      word-break: break-all;
+      display: inline-block;
+      margin: 10px 0;
+      padding: 8px 16px;
+      background: #131c2e;
+      border-radius: 8px;
+      border: 1px dashed #38bdf8;
+      text-decoration: none;
+    }
+    .pin-display-giant {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: #22c55e;
+      margin-top: 10px;
     }
 
     /* Live Player Roster in Lobby */
@@ -295,16 +275,16 @@
       <label><strong>Room PIN:</strong></label>
       <input type="text" id="room-pin" value="1042" maxlength="8" />
 
-      <label><strong>Player Join URL (Encoded into QR Code):</strong> <span style="color:var(--text-muted); font-size:0.85rem;">(Enter your public host URL or mobile access link)</span></label>
-      <input type="text" id="player-url" value="https://example.com/quiz.html" />
+      <label><strong>Player Join URL (Your GitHub Pages Link):</strong> <span style="color:var(--text-muted); font-size:0.85rem;">(e.g., https://username.github.io/quiz/)</span></label>
+      <input type="text" id="player-url" placeholder="https://username.github.io/tactical-quiz/" />
 
       <div class="row" style="margin-top: 18px;">
         <button onclick="startHost()">🖥️ Launch Projector (Host Mode)</button>
-        <button class="btn-player" onclick="startPlayer()">📱 Join as Player (Phone Mode)</button>
+        <button class="btn-player" onclick="startPlayerDirect()">📱 Join as Player (Phone Mode)</button>
       </div>
 
       <div style="background:#090d16; border:1px solid #1e293b; border-radius:8px; padding:14px; margin-top:20px; font-size:0.88rem; color:#94a3b8;">
-        💡 <strong>Quick Test:</strong> Leave the Relay URL blank and click <em>Launch Projector</em>. Then open this same file in a second tab and click <em>Join as Player</em> to test scoring immediately on your desktop.
+        💡 <strong>Automatic Player Routing:</strong> Any link containing <code>?role=player</code> automatically opens directly on the Player Callsign page, skipping this screen completely!
       </div>
     </div>
   </div>
@@ -325,20 +305,29 @@
 
     <!-- Lobby View -->
     <div id="host-lobby">
-      <h2 style="margin-top: 18px;">Scan to Join Room</h2>
+      <h2 style="margin-top: 18px;">Join the Game from Your Mobile Phone</h2>
       <p style="text-align: center; color: var(--text-muted);">
-        Point your phone camera at the QR code below or type the link into your mobile browser.
+        Type the web address below into your phone's browser to join directly:
       </p>
 
-      <div class="lobby-wrapper">
-        <div class="qr-card">
-          <div id="qr-container"></div>
+      <!-- Direct Link Join Card -->
+      <div class="direct-link-card">
+        <div style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted);">
+          🌐 Direct Mobile Join Link:
         </div>
-        <div class="url-display-box" id="lobby-url-display">
-          URL: https://example.com/quiz.html
+        <div>
+          <a href="#" id="lobby-clickable-link" class="join-url-link" target="_blank">Loading Link...</a>
         </div>
-        <div style="font-size: 1.3rem; font-weight: bold; letter-spacing: 0.12em; color: var(--accent);" id="lobby-pin-card">
-          ROOM PIN: 1042
+        <div class="row" style="max-width: 320px; margin: 10px auto;">
+          <button class="btn-secondary" onclick="copyJoinLink()" style="padding: 8px 14px; font-size: 0.9rem;">
+            📋 Copy Player Link
+          </button>
+        </div>
+        <div style="margin-top: 14px; font-size: 1rem; color: var(--text-muted);">
+          ENTER ROOM PIN:
+        </div>
+        <div class="pin-display-giant" id="lobby-pin-display">
+          1042
         </div>
       </div>
 
@@ -414,7 +403,7 @@
     <div id="player-join">
       <h2>📱 Player Station</h2>
       <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">
-        Enter a unique Callsign to join the game
+        Room PIN: <strong id="player-screen-pin" style="color:var(--accent);">1042</strong>
       </p>
 
       <label><strong>Callsign:</strong></label>
@@ -430,7 +419,7 @@
       </div>
 
       <h3 id="player-status" style="font-size: 1.1rem; color: var(--accent); min-height: 48px; text-align: center;">
-        Stand by for next question...
+        Connected! Stand by for next question...
       </h3>
 
       <div class="grid" style="gap: 14px; margin-top: 16px;">
@@ -702,7 +691,7 @@
     ];
 
     // =========================================================================
-    // STATE MANAGEMENT
+    // STATE & AUTOMATIC URL ROUTING
     // =========================================================================
     let relayUrl = "";
     let roomPin = "1042";
@@ -715,6 +704,32 @@
     let connectedPlayers = {};
     let playerName = "";
     let lastHandledQ = -1;
+    let computedJoinLink = "";
+
+    // Check URL parameters immediately on page load
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get("role");
+      const pinParam = params.get("pin");
+      const relayParam = params.get("relay");
+
+      if (pinParam) {
+        roomPin = pinParam.trim();
+        const pinInput = document.getElementById("room-pin");
+        if (pinInput) pinInput.value = roomPin;
+      }
+
+      if (relayParam) {
+        relayUrl = decodeURIComponent(relayParam);
+        const relayInput = document.getElementById("relay-url");
+        if (relayInput) relayInput.value = relayUrl;
+      }
+
+      // If user navigated via player link (?role=player), skip setup entirely!
+      if (role === "player") {
+        startPlayerDirect();
+      }
+    });
 
     function getEndpoint(path) {
       const cleanBase = relayUrl.replace(/\/$/, "");
@@ -752,17 +767,30 @@
     async function startHost() {
       relayUrl = document.getElementById("relay-url").value.trim();
       roomPin = document.getElementById("room-pin").value.trim() || "1042";
-      const playerUrl = document.getElementById("player-url").value.trim() || window.location.href;
+      
+      let basePlayerUrl = document.getElementById("player-url").value.trim();
+      if (!basePlayerUrl) {
+        basePlayerUrl = window.location.href.split("?")[0];
+      }
+
+      // Build the exact direct URL with auto-route query parameters
+      const joinUrl = new URL(basePlayerUrl);
+      joinUrl.searchParams.set("role", "player");
+      joinUrl.searchParams.set("pin", roomPin);
+      if (relayUrl) {
+        joinUrl.searchParams.set("relay", encodeURIComponent(relayUrl));
+      }
+      computedJoinLink = joinUrl.toString();
 
       document.getElementById("host-pin-display").innerText = `PIN: ${roomPin}`;
-      document.getElementById("lobby-pin-card").innerText = `ROOM PIN: ${roomPin}`;
-      document.getElementById("lobby-url-display").innerText = `URL: ${playerUrl}`;
+      document.getElementById("lobby-pin-display").innerText = roomPin;
+      
+      const linkElem = document.getElementById("lobby-clickable-link");
+      linkElem.innerText = computedJoinLink;
+      linkElem.href = computedJoinLink;
 
       document.getElementById("setup-screen").classList.add("hidden");
       document.getElementById("host-screen").classList.remove("hidden");
-
-      // Render rock-solid, scannable QR Code
-      displayStandardQRCode(playerUrl);
 
       // Initialize state and rosters on relay
       await writeRelay("state", { qIndex: -1, status: "LOBBY", openedAt: Date.now() });
@@ -771,6 +799,15 @@
 
       // Ingest live submissions and player roster every 1.0 second
       pollInterval = setInterval(hostHeartbeat, 1000);
+    }
+
+    function copyJoinLink() {
+      if (!computedJoinLink) return;
+      navigator.clipboard.writeText(computedJoinLink).then(() => {
+        alert("Player direct join link copied to clipboard!\n\n" + computedJoinLink);
+      }).catch(() => {
+        prompt("Copy this link for players:", computedJoinLink);
+      });
     }
 
     async function hostHeartbeat() {
@@ -931,13 +968,18 @@
     }
 
     // =========================================================================
-    // PLAYER / PHONE CONTROLLER
+    // PLAYER / PHONE CONTROLLER (Direct Join)
     // =========================================================================
-    function startPlayer() {
-      relayUrl = document.getElementById("relay-url").value.trim();
-      roomPin = document.getElementById("room-pin").value.trim() || "1042";
+    function startPlayerDirect() {
+      const relayElem = document.getElementById("relay-url");
+      const pinElem = document.getElementById("room-pin");
 
+      if (relayElem && relayElem.value.trim()) relayUrl = relayElem.value.trim();
+      if (pinElem && pinElem.value.trim()) roomPin = pinElem.value.trim();
+
+      document.getElementById("player-screen-pin").innerText = roomPin;
       document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("host-screen").classList.add("hidden");
       document.getElementById("player-screen").classList.remove("hidden");
     }
 
@@ -986,269 +1028,6 @@
 
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    // =========================================================================
-    // STANDARDS-COMPLIANT OFFLINE QR GENERATOR (ISO/IEC 18004 STANDARD)
-    // =========================================================================
-    function displayStandardQRCode(text) {
-      const qr = createQRCode(text, 'M');
-      const container = document.getElementById("qr-container");
-      container.innerHTML = qr.toSVG(4);
-    }
-
-    function createQRCode(text, ecLevel) {
-      const PAD0 = 0xEC;
-      const PAD1 = 0x11;
-
-      const EC_CODEWORDS = {
-        'L': [null, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18],
-        'M': [null, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26],
-        'Q': [null, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24],
-        'H': [null, 17, 28, 22, 16, 22, 28, 26, 26, 24, 15]
-      };
-
-      const TOTAL_CODEWORDS = [
-        null, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346
-      ];
-
-      const EC_BLOCKS = {
-        'M': [null, [1, 16], [1, 28], [1, 44], [2, 32], [2, 43], [4, 27], [4, 31], [4, 38], [5, 36], [5, 43]]
-      };
-
-      const utf8 = [];
-      for (let i = 0; i < text.length; i++) {
-        let code = text.charCodeAt(i);
-        if (code < 128) {
-          utf8.push(code);
-        } else if (code < 2048) {
-          utf8.push(192 | (code >> 6), 128 | (code & 63));
-        } else {
-          utf8.push(224 | (code >> 12), 128 | ((code >> 6) & 63), 128 | (code & 63));
-        }
-      }
-
-      let version = 1;
-      while (version <= 10) {
-        const blocks = EC_BLOCKS[ecLevel][version];
-        const numDataCodewords = blocks[0] * blocks[1];
-        const capacityBits = numDataCodewords * 8;
-        const charCountBits = (version < 10) ? 8 : 16;
-        const requiredBits = 4 + charCountBits + (utf8.length * 8);
-
-        if (requiredBits <= capacityBits) break;
-        version++;
-      }
-
-      if (version > 10) version = 10;
-
-      const blocks = EC_BLOCKS[ecLevel][version];
-      const numDataCodewords = blocks[0] * blocks[1];
-      const maxDataBits = numDataCodewords * 8;
-
-      // Bitstream construction
-      const bits = [];
-      function addBits(val, len) {
-        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-      }
-
-      addBits(4, 4); // Byte mode
-      addBits(utf8.length, (version < 10) ? 8 : 16);
-      for (let b of utf8) addBits(b, 8);
-
-      const termLen = Math.min(4, maxDataBits - bits.length);
-      addBits(0, termLen);
-      while (bits.length % 8 !== 0) bits.push(0);
-
-      let padToggle = false;
-      while (bits.length < maxDataBits) {
-        addBits(padToggle ? PAD1 : PAD0, 8);
-        padToggle = !padToggle;
-      }
-
-      const dataWords = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        let val = 0;
-        for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
-        dataWords.push(val);
-      }
-
-      // Reed-Solomon computation
-      const ecPerBlock = EC_CODEWORDS[ecLevel][version];
-      const dataPerBlock = blocks[1];
-      const blockCount = blocks[0];
-
-      const gfExp = new Uint8Array(512);
-      const gfLog = new Uint8Array(256);
-      let g = 1;
-      for (let i = 0; i < 255; i++) {
-        gfExp[i] = g;
-        gfExp[i + 255] = g;
-        gfLog[g] = i;
-        g = (g << 1) ^ (g >= 128 ? 0x11D : 0);
-      }
-
-      function gfMul(x, y) {
-        if (x === 0 || y === 0) return 0;
-        return gfExp[gfLog[x] + gfLog[y]];
-      }
-
-      let gen = [1];
-      for (let i = 0; i < ecPerBlock; i++) {
-        const next = [1];
-        const factor = gfExp[i];
-        for (let j = 0; j < gen.length; j++) next[j + 1] = gfMul(gen[j], factor);
-        for (let j = 0; j < gen.length; j++) next[j] ^= gen[j];
-        gen = next;
-      }
-
-      const allDataBlocks = [];
-      const allEcBlocks = [];
-
-      for (let b = 0; b < blockCount; b++) {
-        const start = b * dataPerBlock;
-        const blockData = dataWords.slice(start, start + dataPerBlock);
-        allDataBlocks.push(blockData);
-
-        const ec = new Uint8Array(ecPerBlock);
-        for (let i = 0; i < blockData.length; i++) {
-          const lead = blockData[i] ^ ec[0];
-          for (let j = 0; j < ecPerBlock - 1; j++) {
-            ec[j] = ec[j + 1] ^ gfMul(gen[j + 1], lead);
-          }
-          ec[ecPerBlock - 1] = gfMul(gen[ecPerBlock], lead);
-        }
-        allEcBlocks.push(Array.from(ec));
-      }
-
-      const interleaved = [];
-      for (let i = 0; i < dataPerBlock; i++) {
-        for (let b = 0; b < blockCount; b++) interleaved.push(allDataBlocks[b][i]);
-      }
-      for (let i = 0; i < ecPerBlock; i++) {
-        for (let b = 0; b < blockCount; b++) interleaved.push(allEcBlocks[b][i]);
-      }
-
-      const finalBits = [];
-      for (let byte of interleaved) {
-        for (let i = 7; i >= 0; i--) finalBits.push((byte >> i) & 1);
-      }
-
-      // Matrix assembly
-      const size = 17 + 4 * version;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(null));
-      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-      function placeFinder(startX, startY) {
-        for (let y = -1; y <= 7; y++) {
-          for (let x = -1; x <= 7; x++) {
-            const rx = startX + x;
-            const ry = startY + y;
-            if (rx >= 0 && rx < size && ry >= 0 && ry < size) {
-              reserved[ry][rx] = true;
-              if (x >= 0 && x <= 6 && y >= 0 && y <= 6) {
-                matrix[ry][rx] = (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) ? 1 : 0;
-              } else {
-                matrix[ry][rx] = 0;
-              }
-            }
-          }
-        }
-      }
-
-      placeFinder(0, 0);
-      placeFinder(size - 7, 0);
-      placeFinder(0, size - 7);
-
-      // Timing tracks
-      for (let i = 8; i < size - 8; i++) {
-        if (!reserved[6][i]) { matrix[6][i] = (i % 2 === 0) ? 1 : 0; reserved[6][i] = true; }
-        if (!reserved[i][6]) { matrix[i][6] = (i % 2 === 0) ? 1 : 0; reserved[i][6] = true; }
-      }
-
-      // Alignment pattern positions (Version-specific standard)
-      const ALIGN_POS = {
-        2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
-        6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
-      };
-
-      if (version >= 2) {
-        const coords = ALIGN_POS[version];
-        for (let r of coords) {
-          for (let c of coords) {
-            // Must not overlap finder pattern corners
-            if ((r === 6 && c === 6) || (r === 6 && c === coords[coords.length - 1]) || (r === coords[coords.length - 1] && c === 6)) continue;
-            for (let dy = -2; dy <= 2; dy++) {
-              for (let dx = -2; dx <= 2; dx++) {
-                reserved[r + dy][c + dx] = true;
-                matrix[r + dy][c + dx] = (Math.max(Math.abs(dy), Math.abs(dx)) !== 1) ? 1 : 0;
-              }
-            }
-          }
-        }
-      }
-
-      // Dark module
-      matrix[4 * version + 9][8] = 1;
-      reserved[4 * version + 9][8] = true;
-
-      // Reserve format info areas
-      for (let i = 0; i < 9; i++) {
-        if (i < size) { reserved[8][i] = true; reserved[i][8] = true; }
-      }
-      for (let i = size - 8; i < size; i++) {
-        reserved[8][i] = true;
-        reserved[i][8] = true;
-      }
-
-      // Place data bits with standard Mask 0 ((row + col) % 2 === 0)
-      let bitIdx = 0;
-      let upward = true;
-      for (let right = size - 1; right > 0; right -= 2) {
-        if (right === 6) right--;
-        const rowList = upward ? Array.from({ length: size }, (_, i) => size - 1 - i) : Array.from({ length: size }, (_, i) => i);
-        for (let r of rowList) {
-          for (let col of [right, right - 1]) {
-            if (!reserved[r][col]) {
-              const val = (bitIdx < finalBits.length) ? finalBits[bitIdx++] : 0;
-              const mask = ((r + col) % 2 === 0);
-              matrix[r][col] = mask ? (val ^ 1) : val;
-            }
-          }
-        }
-        upward = !upward;
-      }
-
-      // Format Information: Level M (00), Mask 0 (000) -> 00000 -> BCH 101010000010010
-      const fmt = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
-
-      for (let i = 0; i < 6; i++) matrix[8][i] = fmt[i];
-      matrix[8][7] = fmt[6];
-      matrix[8][8] = fmt[7];
-      matrix[7][8] = fmt[8];
-      for (let i = 9; i < 15; i++) matrix[14 - i][8] = fmt[i];
-
-      for (let i = 0; i < 8; i++) matrix[8][size - 1 - i] = fmt[i];
-      for (let i = 8; i < 15; i++) matrix[size - 15 + i][8] = fmt[i];
-
-      return {
-        size: size,
-        toSVG: function(quiet) {
-          const total = size + quiet * 2;
-          let svg = `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg">`;
-          svg += `<rect width="${total}" height="${total}" fill="#ffffff"/>`;
-          svg += `<path fill="#000000" d="`;
-          for (let y = 0; y < size; y++) {
-            for (let x = 0; x < size; x++) {
-              if (matrix[y][x] === 1) {
-                svg += `M${x + quiet},${y + quiet}h1v1h-1z `;
-              }
-            }
-          }
-          svg += `"/></svg>`;
-          return svg;
-        }
-      };
     }
   </script>
 </body>
