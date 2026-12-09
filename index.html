@@ -81,6 +81,8 @@
     .btn-secondary:hover { background: #475569; }
     .btn-player { background: #16a34a; color: white; }
     .btn-player:hover { background: #15803d; }
+    .btn-danger { background: #7f1d1d; color: #fecaca; }
+    .btn-danger:hover { background: #991b1b; }
     .row { display: flex; gap: 12px; margin-top: 10px; }
     .hidden { display: none !important; }
 
@@ -172,7 +174,6 @@
       animation: sprintAcross 7s linear infinite;
     }
 
-    /* scaleX(1) ensures the head/antlers lead to the right */
     .reindeer-runner svg {
       width: 100%;
       height: 100%;
@@ -342,7 +343,7 @@
   <div id="host-screen" class="container hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <div>
-        <span class="badge" id="host-pin-display">PIN: 1042</span>
+        <span class="badge" id="host-pin-display">PIN: 0850</span>
         <span class="badge" style="margin-left: 8px;" id="q-counter">Q: 0 / 40</span>
       </div>
       <div>
@@ -361,7 +362,7 @@
       <div class="lobby-header-banner">
         <div>
           <div class="pin-title">Game Room PIN</div>
-          <div class="pin-value">1042</div>
+          <div class="pin-value">0850</div>
         </div>
         <div>
           <div class="pin-title">Status</div>
@@ -423,7 +424,9 @@
       <div class="roster-container">
         <div class="roster-header">
           <h3>👥 Connected Players <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">(Live Lobby)</span></h3>
-          <span class="badge" id="lobby-player-count">0 Players Ready</span>
+          <div>
+            <span class="badge" id="lobby-player-count">0 Players Ready</span>
+          </div>
         </div>
         <div class="roster-grid" id="lobby-player-grid">
           <div class="empty-roster-msg" id="empty-roster-msg">Waiting for players to lock in their callsigns...</div>
@@ -431,7 +434,11 @@
       </div>
 
       <button onclick="nextQuestion()" style="font-size: 1.2rem; padding: 16px;">▶️ Start Quiz (Question 1)</button>
-      <button class="btn-secondary" onclick="simulateBots()" style="margin-top: 8px;">🤖 Add 4 Simulated Players (Test Mode)</button>
+      
+      <div class="row" style="margin-top: 8px;">
+        <button class="btn-secondary" onclick="simulateBots()">🤖 Add 4 Simulated Players (Test Mode)</button>
+        <button class="btn-danger" onclick="clearLobbyRoster()">🧹 Clear Player Lobby</button>
+      </div>
     </div>
 
     <!-- Live Question View -->
@@ -491,7 +498,7 @@
     <div id="player-join">
       <h2>📱 Player Station</h2>
       <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">
-        Room PIN: <strong style="color:var(--accent);">1042</strong>
+        Room PIN: <strong style="color:var(--accent);">0850</strong>
       </p>
 
       <label><strong>Callsign:</strong></label>
@@ -525,7 +532,7 @@
   <script>
     // HARDCODED CONFIGURATION
     const RELAY_URL = "https://holiday-trivia-6b769-default-rtdb.firebaseio.com/";
-    const ROOM_PIN = "1042";
+    const ROOM_PIN = "0850";
 
     const QUESTIONS = [
       // CATEGORY 1: 90s & 2000s Pop Music
@@ -637,12 +644,28 @@
     async function startHost() {
       document.getElementById("host-screen").classList.remove("hidden");
 
-      // Reset game state on relay
+      // AUTOMATIC SESSION REFRESH: Reset game state, wipe previous players & scores
       await writeRelay("state", { qIndex: -1, status: "LOBBY", openedAt: Date.now() });
       await writeRelay("responses", {});
-      // Note: do not wipe players immediately so previously registered players stay visible
+      await writeRelay("players", {});
+      connectedPlayers = {};
+      scores = {};
+      knownPlayerNamesKey = "";
+      renderLobbyRoster({});
 
       pollInterval = setInterval(hostHeartbeat, 1000);
+    }
+
+    // MANUAL ROSTER RESET
+    async function clearLobbyRoster() {
+      if (confirm("Reset player roster? All connected players will need to re-enter their callsign.")) {
+        await writeRelay("players", {});
+        await writeRelay("responses", {});
+        connectedPlayers = {};
+        scores = {};
+        knownPlayerNamesKey = "";
+        renderLobbyRoster({});
+      }
     }
 
     async function hostHeartbeat() {
@@ -650,12 +673,15 @@
       if (playersData) {
         connectedPlayers = playersData;
         renderLobbyRoster(playersData);
+      } else {
+        connectedPlayers = {};
+        renderLobbyRoster({});
       }
       await pollResponses();
     }
 
     function renderLobbyRoster(players) {
-      const names = Object.keys(players).filter(n => n && n !== 'null').sort();
+      const names = Object.keys(players || {}).filter(n => n && n !== 'null').sort();
       const newKey = names.join("|");
 
       if (newKey === knownPlayerNamesKey) return;
